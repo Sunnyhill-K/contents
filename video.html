@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko"><head><script src="/sso.js" data-site="contents"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>홍보/매뉴얼</title><link rel="icon" href="favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<style>
+html{font-size:16px;color-scheme:dark}html.tv{font-size:24px;font-size:min(1.3vw,2.6vh)}html,body{height:100%;margin:0}*{box-sizing:border-box}[hidden]{display:none!important}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;background:#12241C;color:#fff;font:.9375rem/1.5 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","LG Smart UI","Malgun Gothic",sans-serif;word-break:keep-all}
+header{display:flex;align-items:center;gap:.875rem;padding:.625rem 1rem}h1{flex:1;min-width:0;margin:0;font-size:1.0625rem;line-height:1.35;letter-spacing:-.02em}
+.b{flex:none;height:2.5rem;padding:0 1rem;border-radius:.5rem;border:1px solid #3B5C4C;background:#244436;color:#fff;font-family:inherit;font-weight:650;font-size:.9375rem;line-height:2.4rem;text-decoration:none;cursor:pointer;white-space:nowrap}.b:hover{background:#2F5645}.i{display:inline-flex;align-items:center;gap:.5rem;padding:0 .625rem}.i svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}@media(max-width:600px){header{gap:.5rem;padding:.5rem .625rem;flex-wrap:wrap}.i span{display:none}h1{order:-1;flex:1 0 100%;font-size:.9375rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#home{margin-right:auto}}:focus{outline:none}:focus-visible{outline:.1875rem solid #8FD9BD;outline-offset:.125rem}
+#box{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#0A1510}video:focus{outline:none!important}video{width:100%;height:100%;object-fit:contain;background:#0A1510}
+#ld{width:min(22rem,80vw);text-align:center}#ld p{margin:0 0 .75rem}#ld div{height:.375rem;border-radius:.1875rem;background:#2A4A3B;overflow:hidden}#ld i{display:block;height:100%;width:0;background:#3FBF93}#ld button{margin-top:1rem}#y{margin:1rem 0 0!important;font-size:.8125rem;color:#9DB5A8;word-break:break-all}
+</style></head><body>
+<div id="box"><div id="ld"><p id="m" role="status">여는 중입니다.</p><div><i id="p"></i></div><button class="b" id="re" hidden>다시 열기</button><p id="y"></p></div><video id="v" controls playsinline hidden></video></div>
+<!-- 단추는 영상 아래에(1.1): 주소 표시줄이 내려오면 위쪽을 가린다 -->
+<header><a class="b" id="home" href="./">홈</a><h1 id="t"></h1><button class="b" id="mm" hidden>의견</button><button class="b i" id="bk" title="뒤로 가기" aria-label="뒤로 가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button class="b i" id="rl" title="새로고침" aria-label="새로고침"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4.5V11h-6.5"/></svg></button><button class="b i" id="fs" title="전체화면" aria-label="전체화면" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>전체화면</span></button></header><script>/* 손님 링크(1.1 쑤닐님 「페이지 단위로만 링크가 생겨서 손님은 딱 그것만 볼 수 있게끔」). Claude. build() 가 index, view, video 와 손님용 read, play 안에 박는다.
+   열쇠는 모두 내용 열쇠 K 에서 한쪽으로만 만든다(되돌릴 수 없음): 글마다 I = HMAC(K,'i:'+id), 손님 모두의 G = HMAC(K,'guest')(로그인 서버가 손님에게 주는 것은 이것뿐).
+   링크 = play.html?s=<비밀값> 또는 read.html?s=<비밀값>. data 가지 s/<비밀값의 지문>.bin = {id, I} 를 HMAC(G, 비밀값)으로 잠근 것 → 로그인과 링크가 둘 다 있어야 풀리고, 한 링크로 다른 자료는 못 연다.
+   끊기 = 그 기록 지우기. data 가지 links.bin = 쑤닐님이 만든 링크 목록(K 로 잠금).
+   쑤닐홈 「콘텐츠별 권한」에서 열어 준 글(v05): 로그인 서버가 그 사람에게 연 글의 열쇠 I 만(ks), 닫은 것 없이 「바로 보기」면 all.bin 을 푸는 열쇠 HMAC(K,'all') 을(a) 준다. 지난 판을 따로 열었으면 a 와 ks 가 함께 온다 → list.html 이 목록을 그리고 play, read.html?i=<글> 로 연다. */
+var GS=(function(){
+var LOCAL=/^(127\.|localhost$)/.test(location.hostname), API=LOCAL?'/_api/':'https://api.github.com/repos/Sunnyhill-K/contents/contents/', RAW=LOCAL?'/_raw/':'https://raw.githubusercontent.com/Sunnyhill-K/contents/data/', te=new TextEncoder();
+function un(s){ return Uint8Array.from(atob(s.replace(/\s/g,'')),function(c){ return c.charCodeAt(0); }); }
+function b64(a){ return btoa(String.fromCharCode.apply(null,new Uint8Array(a))); }
+function mac(k,t){ return crypto.subtle.importKey('raw',k,{name:'HMAC',hash:'SHA-256'},false,['sign']).then(function(h){ return crypto.subtle.sign('HMAC',h,te.encode(t)); }); }
+function item(K,id){ return mac(K,'i:'+id); }
+function group(K){ return mac(K,'guest'); }
+function rec(G,s){ return mac(G,'r:'+s); }
+function name(s){ return crypto.subtle.digest('SHA-256',te.encode('s:'+s)).then(function(h){ return [].map.call(new Uint8Array(h).slice(0,12),function(b){ return ('0'+b.toString(16)).slice(-2); }).join(''); }); }
+function open(k,buf){ buf=new Uint8Array(buf); return crypto.subtle.importKey('raw',k,'AES-GCM',false,['decrypt']).then(function(x){ return crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},x,buf.slice(12)); }); }
+function json(b){ return JSON.parse(new TextDecoder().decode(b)); }
+function fail(w){ var e=new Error(w); e.why=w; return e; }
+/* 손님 화면: 링크의 비밀값으로 기록을 찾아 그 글의 열쇠와 정보를 푼다. 깃헙 목록(api)은 바로 바뀌지만 한 곳에서 한 시간 60번까지라, 막히면 파일 주소(raw, 몇 분 늦을 수 있음)로 */
+function G0(){ try{ return window.SSO.grant().sites.share||{}; }catch(e){ return {}; } }
+function bin(k,u){ return fetch(u+'?v='+Date.now(),{cache:'no-store'}).then(function(x){ if(x.status===404) throw fail('gone'); if(!x.ok) throw fail('net'); return x.arrayBuffer(); }).then(function(b){ return open(k,b); }).then(json); }
+function one(i){ var g=G0(), I; if(g.a&&!(g.ks&&g.ks[i])) return mine().then(function(L){ var r=L.filter(function(y){ return y.x.id===i; })[0]; if(!r) throw fail('shut'); return r; }); if(!g.ks||!g.ks[i]) return Promise.reject(fail('shut')); I=un(g.ks[i]); return bin(I,'f/'+i+'.i.bin').then(function(x){ return {k:I,x:x}; }); }
+/* 이 사람에게 열어 준 것 모두(새것부터). 그사이 뺀 글은 건너뛴다 */
+function mine(){ var g=G0(), by=function(L){ return L.sort(function(a,b){ return a.x.d<b.x.d?1:-1; }); }; some=function(ids){ return Promise.all(ids.map(function(i){ return one(i).catch(function(e){ if(e.why==='gone') return null; throw e; }); })).then(function(L){ return L.filter(Boolean); }); };
+  return (g.a?bin(un(g.a),'all.bin').then(function(d){ var L=d.L.map(function(y){ return {k:un(y.k),x:y.x}; }), had=L.map(function(y){ return y.x.id; }); return some(Object.keys(g.ks||{}).filter(function(i){ return had.indexOf(i)<0; })).then(function(M){ return L.concat(M); }); }):some(Object.keys(g.ks||{}))).then(by); }
+function find(){ var i=(location.search.match(/[?&]i=([0-9a-f]{12})(?:&|$)/)||[])[1]; return (i?one(i):link()).then(function(r){ if(window.SSO&&SSO.seen) SSO.seen(r.x.id,r.x.t); return r; }); }
+function link(){ var s=(location.search.match(/[?&]s=([\w-]{22})(?:&|$)/)||[])[1], g=null; try{ g=localStorage.getItem('share-g')||sessionStorage.getItem('share-g'); }catch(e){} if(!s||!g) return Promise.reject(fail('none'));
+  return Promise.all([name(s),rec(un(g),s)]).then(function(a){
+    function raw(){ return fetch(RAW+'s/'+a[0]+'.bin?n='+Date.now(),{cache:'no-store'}).then(function(r){ if(r.status===404) throw fail('gone'); if(!r.ok) throw fail('net'); return r.arrayBuffer(); }); }
+    return fetch(API+'s/'+a[0]+'.bin?ref=data&n='+Date.now(),{headers:{Accept:'application/vnd.github+json'},cache:'no-store'}).then(function(r){ if(r.status===404) throw fail('gone'); if(!r.ok) return raw(); return r.json().then(function(j){ var b=un(j.content||''); return b.length===j.size?b:fetch(j.git_url,{headers:{Accept:'application/vnd.github+json'}}).then(function(g){ return g.ok?g.json().then(function(t){ return un(t.content); }):raw(); },raw); }); },raw)   /* 크기가 다르면 깃헙이 글자로 보고 바꿔서 준 것(sync.js 의 🔴) */
+    .then(function(b){ return open(a[1],b).then(json,function(){ throw fail('gone'); }); }); })
+  .then(function(r){ var I=un(r.k); return bin(I,'f/'+r.id+'.i.bin').then(function(x){ return {k:I,x:x}; }); }); }
+function say(e){ return e&&e.why==='none'?'받으신 링크로 들어와 주세요.':e&&e.why==='shut'?'지금은 열려 있지 않은 자료입니다.':e&&e.why==='gone'?'닫힌 링크입니다. 보내 주신 분께 새 링크를 받아 주세요.':'불러오지 못했습니다. 인터넷을 보고 다시 열어 주세요.'; }
+return {item:item,group:group,rec:rec,name:name,open:open,find:find,mine:mine,own:G0,say:say,b64:b64};
+})();
+</script><script>
+(function(){
+var GUEST=0;   /* build() 가 손님용 play.html 을 만들 때 1 로 바꾼다 */
+var $=function(i){return document.getElementById(i)}, TV=/Web0S|WebOS|SmartTV|Tizen/i.test(navigator.userAgent), id=(location.search.match(/d=([0-9a-f]+)/)||[])[1], k=null, v=$('v'), K;
+if(TV) document.documentElement.className='tv';
+try{ k=localStorage.getItem('contents-k')||sessionStorage.getItem('contents-k'); }catch(e){}
+if(GUEST){ var I=(location.search.match(/[?&]i=([0-9a-f]{12})/)||[])[1]; if(I){ $('home').textContent='목록'; $('home').href='./list.html'; } else $('home').hidden=true; $('bk').hidden=!I&&!(window.navigation&&navigation.canGoBack); $('mm').hidden=!I||TV||!(SSO.may&&SSO.may(I)); $('mm').onclick=function(){ v.pause(); SSO.memo(X.id,X.t); }; v.setAttribute('controlslist','nodownload'); v.addEventListener('contextmenu',function(e){ e.preventDefault(); }); }   /* 손님은 재생만: 내려받기 단추와 오른쪽 누르기를 뺀다 */
+else if(!k||!id){ location.replace('./'); return; }
+var raw=GUEST?null:Uint8Array.from(atob(k),function(c){ return c.charCodeAt(0); });
+function open_(b){ b=new Uint8Array(b); return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},K,b.slice(12)); }
+function bad(t){ $('m').textContent=t; $('re').hidden=false; $('re').focus(); }
+$('re').onclick=$('rl').onclick=function(){ location.reload(); }; $('bk').onclick=function(){ if(window.SSO&&SSO.back) SSO.back(); else if(history.length>1) history.back(); else location.replace('./'); };
+/* 잠긴 조각(contents.py PART 8MB)을 받아 푼다. 지금 볼 자리의 것부터, 나머지는 차례로 */
+var PT=8388608, P=[], X, V={}, log=[];
+function bytes(a,b){ var i, o; for(i=Math.floor(a/PT);i*PT<b;i++) if(!P[i]) return null; o=new Uint8Array(b-a); for(i=Math.floor(a/PT);i*PT<b;i++){ var s=Math.max(a,i*PT); o.set(P[i].subarray(s-i*PT,Math.min(b,(i+1)*PT)-i*PT),s-a); } return o; }
+function load(x){ var left=x.n, got=0, all=Math.min(PT,x.mb*1e6), say=function(n){ got+=n; var r=Math.min(1,got/all); $('p').style.width=(r*100).toFixed(1)+'%'; if(!V.on) $('m').textContent='영상을 여는 중입니다. '+Math.round(r*100)+'%'; };
+  function one(i,t){ return fetch('f/'+id+'.'+i+'.bin?v=2'+encodeURIComponent(x.h||x.d)).then(function(r){ if(!r.ok) throw new Error(r.status); if(!r.body||!r.body.getReader) return r.arrayBuffer().then(function(b){ say(b.byteLength); return b; });
+      var R=r.body.getReader(), a=[], n=0; return (function go(){ return R.read().then(function(c){ if(c.done){ var o=new Uint8Array(n), y=0; a.forEach(function(q){ o.set(q,y); y+=q.length; }); return o; } a.push(c.value); n+=c.value.length; say(c.value.length); return go(); }); })(); })
+    .then(open_).catch(function(e){ if(t>=2) throw e; return new Promise(function(r){ setTimeout(r,800); }).then(function(){ return one(i,t+1); }); }); }
+  return (function next(){ if(!left) return; var i=V.want?V.want():0; while(P[i]) i=(i+1)%x.n; return one(i,0).then(function(b){ P[i]=new Uint8Array(b); left--; if(V.pump) V.pump(); return next(); }); })(); }
+function show(){ if(V.on) return; V.on=1; $('ld').hidden=true; v.hidden=false; $('fs').hidden=!(v.requestFullscreen||v.webkitRequestFullscreen||v.webkitEnterFullscreen); v.focus(); var p=v.play(); if(p&&p.catch) p.catch(function(){}); }
+function why(t){ log.push(t); }
+function dead(){ v.hidden=true; $('fs').hidden=true; $('ld').hidden=false; bad('이 기기에서 영상을 틀지 못했습니다.'); var c=/Chrome\/(\d+)/.exec(navigator.userAgent); $('y').textContent='['+(TV?'TV ':'')+(c?'Chrome '+c[1]:'')+', '+X.x+'x'+X.y+'] '+log.join(' / '); }
+function err(){ var e=v.error||{}; return e.code+' '+String(e.message||'').slice(0,90); }
+/* 🔴 LG TV(webOS)는 메모리에 담은 영상(blob)을 못 튼다 → 열쇠 그림마다 끊은 토막을 차례로 먹인다(MSE). 볼 자리부터 40초 앞까지만 먹이고, 기기가 꽉 찼다 하면 지나간 것을 비운다 */
+function stream(x,fail){ var ms=new MediaSource(), F=x.f, N=F.length, ahead=40, sb, init=0, over=0, tm;
+  function T(j){ return j<N?F[j][0]:x.l; } function O(j){ return j<N?F[j][1]:x.e; } function at(t){ var j=N-1; while(j>0&&T(j)>t+.05) j--; return j; } function mid(j){ return (T(j)+T(j+1))/2; }
+  function has(t){ var b=sb.buffered; for(var i=0;i<b.length;i++) if(b.start(i)<=t&&t<=b.end(i)) return true; return false; }
+  function need(){ var t=v.currentTime, j=at(t); for(;j<N&&T(j)<t+ahead;j++) if(!has(mid(j))) return j; return -1; }
+  function end(t){ if(over) return; over=1; clearInterval(tm); V.pump=V.want=null; why(t); fail(); }
+  function room(){ var t=v.currentTime, b=sb.buffered, s=T(at(t)), e=T(Math.min(N,at(t+ahead)+1)); if(b.length&&b.start(0)<s-.5) sb.remove(0,s); else if(b.length&&b.end(b.length-1)>e+.5) sb.remove(e,x.l+9); else ahead=Math.max(6,ahead/2); }
+  function pump(){ if(over||!sb||sb.updating||ms.readyState==='closed') return; var b, j; try{
+    if(!init){ if(!(b=bytes(0,O(0)))) return; init=1; sb.appendBuffer(b); return; }
+    if(has(mid(0))||has(mid(at(v.currentTime)))) show();
+    j=need(); if(j<0){ if(ms.readyState==='open'&&has(mid(N-1))) ms.endOfStream(); return; }
+    if(b=bytes(O(j),O(j+1))) sb.appendBuffer(b); }catch(e){ if(e.name==='QuotaExceededError'){ try{ room(); }catch(_){ } } else end('MSE '+e.name+' '+String(e.message).slice(0,90)); } }
+  V.pump=pump; V.want=function(){ var j=need2(); return Math.min(x.n-1,Math.floor(O(j)/PT)); }; function need2(){ var j=sb&&init?need():0; return j<0?0:j; }
+  ms.addEventListener('sourceopen',function(){ if(sb||over) return; try{ ms.duration=x.l; sb=ms.addSourceBuffer(x.c); sb.addEventListener('updateend',pump); pump(); }catch(e){ end('MSE '+e.name+' '+String(e.message).slice(0,90)); } });
+  v.onerror=function(){ end('MSE 재생 '+err()); }; v.onseeking=v.ontimeupdate=pump; v.src=URL.createObjectURL(ms);
+  var c=0; tm=setInterval(function(){ pump(); if(V.on&&v.readyState<3&&!v.currentTime&&has(mid(0))){ if(++c>25) end('MSE 멈춤 '+v.readyState); } else c=0; },800); }
+/* 토막 먹이기를 모르는 기기(옛 아이폰)나 그것이 안 될 때: 다 받아 통째로 */
+function whole(all){ all.then(function(){ v.onseeking=v.ontimeupdate=null; v.onerror=function(){ why('통째로 '+err()); dead(); }; v.src=URL.createObjectURL(new Blob(P,{type:'video/mp4'})); V.on=0; show(); },function(){}); }
+/* 조각은 영상마다 다른 열쇠(GS.item)로 잠겨 있다. 쑤닐님은 내용 열쇠에서 만들고, 손님은 링크의 기록에서 받는다 */
+(GUEST?GS.find():fetch('m.bin?v='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(function(b){ return GS.open(raw,b); }).then(function(b){ var x=JSON.parse(new TextDecoder().decode(b)).filter(function(y){ return y.id===id&&y.k==='v'; })[0]; return x?GS.item(raw,id).then(function(k){ return {k:k,x:x}; }):{}; }))
+.then(function(r){ var x=r.x; if(!x){ location.replace('./'); return; } if(x.k!=='v'){ location.replace('read.html'+location.search); return; } return crypto.subtle.importKey('raw',r.k,'AES-GCM',false,['decrypt']).then(function(c){ K=c; return x; }); })
+.then(function(x){ if(!x) return; X=x; id=x.id; document.title=$('t').textContent=x.t;
+  var can=false, all; try{ can=!!(x.f&&window.MediaSource&&MediaSource.isTypeSupported(x.c)); }catch(e){} if(can) stream(x,function(){ whole(all); }); else why('MSE 없음'); all=load(x); if(!can) whole(all); return all; })
+.catch(function(e){ v.pause(); v.hidden=true; $('fs').hidden=true; $('ld').hidden=false; bad(GUEST&&e&&e.why?GS.say(e):'영상을 받지 못했습니다. 인터넷을 보고 다시 열어 주세요.'); });
+$('fs').onclick=function(){ (v.requestFullscreen||v.webkitRequestFullscreen||v.webkitEnterFullscreen).call(v); v.focus(); };
+if(TV) document.addEventListener('keydown',function(e){ var c=e.keyCode, A=document.activeElement, F=[$('home'),$('bk'),$('rl'),$('fs')].filter(function(x){ return !x.hidden; }), i=F.indexOf(A), n; if(c===415) v.play(); else if(c===19||c===413) v.pause(); else if(c===40&&i<0) n=F[0]; else if(c===38&&i>=0) n=v.hidden?$('re'):v; else if((c===37||c===39)&&i>=0) n=F[i+(c===39?1:-1)]||A; if(n){ e.preventDefault(); n.focus(); } });
+})();
+</script></body></html>

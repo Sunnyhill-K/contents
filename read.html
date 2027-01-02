@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko"><head><script src="/sso.js" data-site="share"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>홍보/매뉴얼</title><link rel="icon" href="favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<style>body{margin:0;background:#f5f7f5;color:#1d2421;font:24px/1.6 system-ui,"Malgun Gothic",sans-serif}p{padding:2em 1em;text-align:center}a{color:#1f5c43}</style></head>
+<body><p id="m">여는 중입니다.</p><script>/* 손님 링크(1.1 쑤닐님 「페이지 단위로만 링크가 생겨서 손님은 딱 그것만 볼 수 있게끔」). Claude. build() 가 index, view, video 와 손님용 read, play 안에 박는다.
+   열쇠는 모두 내용 열쇠 K 에서 한쪽으로만 만든다(되돌릴 수 없음): 글마다 I = HMAC(K,'i:'+id), 손님 모두의 G = HMAC(K,'guest')(로그인 서버가 손님에게 주는 것은 이것뿐).
+   링크 = play.html?s=<비밀값> 또는 read.html?s=<비밀값>. data 가지 s/<비밀값의 지문>.bin = {id, I} 를 HMAC(G, 비밀값)으로 잠근 것 → 로그인과 링크가 둘 다 있어야 풀리고, 한 링크로 다른 자료는 못 연다.
+   끊기 = 그 기록 지우기. data 가지 links.bin = 쑤닐님이 만든 링크 목록(K 로 잠금).
+   쑤닐홈 「콘텐츠별 권한」에서 열어 준 글(v05): 로그인 서버가 그 사람에게 연 글의 열쇠 I 만(ks), 닫은 것 없이 「바로 보기」면 all.bin 을 푸는 열쇠 HMAC(K,'all') 을(a) 준다. 지난 판을 따로 열었으면 a 와 ks 가 함께 온다 → list.html 이 목록을 그리고 play, read.html?i=<글> 로 연다. */
+var GS=(function(){
+var LOCAL=/^(127\.|localhost$)/.test(location.hostname), API=LOCAL?'/_api/':'https://api.github.com/repos/Sunnyhill-K/contents/contents/', RAW=LOCAL?'/_raw/':'https://raw.githubusercontent.com/Sunnyhill-K/contents/data/', te=new TextEncoder();
+function un(s){ return Uint8Array.from(atob(s.replace(/\s/g,'')),function(c){ return c.charCodeAt(0); }); }
+function b64(a){ return btoa(String.fromCharCode.apply(null,new Uint8Array(a))); }
+function mac(k,t){ return crypto.subtle.importKey('raw',k,{name:'HMAC',hash:'SHA-256'},false,['sign']).then(function(h){ return crypto.subtle.sign('HMAC',h,te.encode(t)); }); }
+function item(K,id){ return mac(K,'i:'+id); }
+function group(K){ return mac(K,'guest'); }
+function rec(G,s){ return mac(G,'r:'+s); }
+function name(s){ return crypto.subtle.digest('SHA-256',te.encode('s:'+s)).then(function(h){ return [].map.call(new Uint8Array(h).slice(0,12),function(b){ return ('0'+b.toString(16)).slice(-2); }).join(''); }); }
+function open(k,buf){ buf=new Uint8Array(buf); return crypto.subtle.importKey('raw',k,'AES-GCM',false,['decrypt']).then(function(x){ return crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},x,buf.slice(12)); }); }
+function json(b){ return JSON.parse(new TextDecoder().decode(b)); }
+function fail(w){ var e=new Error(w); e.why=w; return e; }
+/* 손님 화면: 링크의 비밀값으로 기록을 찾아 그 글의 열쇠와 정보를 푼다. 깃헙 목록(api)은 바로 바뀌지만 한 곳에서 한 시간 60번까지라, 막히면 파일 주소(raw, 몇 분 늦을 수 있음)로 */
+function G0(){ try{ return window.SSO.grant().sites.share||{}; }catch(e){ return {}; } }
+function bin(k,u){ return fetch(u+'?v='+Date.now(),{cache:'no-store'}).then(function(x){ if(x.status===404) throw fail('gone'); if(!x.ok) throw fail('net'); return x.arrayBuffer(); }).then(function(b){ return open(k,b); }).then(json); }
+function one(i){ var g=G0(), I; if(g.a&&!(g.ks&&g.ks[i])) return mine().then(function(L){ var r=L.filter(function(y){ return y.x.id===i; })[0]; if(!r) throw fail('shut'); return r; }); if(!g.ks||!g.ks[i]) return Promise.reject(fail('shut')); I=un(g.ks[i]); return bin(I,'f/'+i+'.i.bin').then(function(x){ return {k:I,x:x}; }); }
+/* 이 사람에게 열어 준 것 모두(새것부터). 그사이 뺀 글은 건너뛴다 */
+function mine(){ var g=G0(), by=function(L){ return L.sort(function(a,b){ return a.x.d<b.x.d?1:-1; }); }; some=function(ids){ return Promise.all(ids.map(function(i){ return one(i).catch(function(e){ if(e.why==='gone') return null; throw e; }); })).then(function(L){ return L.filter(Boolean); }); };
+  return (g.a?bin(un(g.a),'all.bin').then(function(d){ var L=d.L.map(function(y){ return {k:un(y.k),x:y.x}; }), had=L.map(function(y){ return y.x.id; }); return some(Object.keys(g.ks||{}).filter(function(i){ return had.indexOf(i)<0; })).then(function(M){ return L.concat(M); }); }):some(Object.keys(g.ks||{}))).then(by); }
+function find(){ var i=(location.search.match(/[?&]i=([0-9a-f]{12})(?:&|$)/)||[])[1]; return (i?one(i):link()).then(function(r){ if(window.SSO&&SSO.seen) SSO.seen(r.x.id,r.x.t); return r; }); }
+function link(){ var s=(location.search.match(/[?&]s=([\w-]{22})(?:&|$)/)||[])[1], g=null; try{ g=localStorage.getItem('share-g')||sessionStorage.getItem('share-g'); }catch(e){} if(!s||!g) return Promise.reject(fail('none'));
+  return Promise.all([name(s),rec(un(g),s)]).then(function(a){
+    function raw(){ return fetch(RAW+'s/'+a[0]+'.bin?n='+Date.now(),{cache:'no-store'}).then(function(r){ if(r.status===404) throw fail('gone'); if(!r.ok) throw fail('net'); return r.arrayBuffer(); }); }
+    return fetch(API+'s/'+a[0]+'.bin?ref=data&n='+Date.now(),{headers:{Accept:'application/vnd.github+json'},cache:'no-store'}).then(function(r){ if(r.status===404) throw fail('gone'); if(!r.ok) return raw(); return r.json().then(function(j){ var b=un(j.content||''); return b.length===j.size?b:fetch(j.git_url,{headers:{Accept:'application/vnd.github+json'}}).then(function(g){ return g.ok?g.json().then(function(t){ return un(t.content); }):raw(); },raw); }); },raw)   /* 크기가 다르면 깃헙이 글자로 보고 바꿔서 준 것(sync.js 의 🔴) */
+    .then(function(b){ return open(a[1],b).then(json,function(){ throw fail('gone'); }); }); })
+  .then(function(r){ var I=un(r.k); return bin(I,'f/'+r.id+'.i.bin').then(function(x){ return {k:I,x:x}; }); }); }
+function say(e){ return e&&e.why==='none'?'받으신 링크로 들어와 주세요.':e&&e.why==='shut'?'지금은 열려 있지 않은 자료입니다.':e&&e.why==='gone'?'닫힌 링크입니다. 보내 주신 분께 새 링크를 받아 주세요.':'불러오지 못했습니다. 인터넷을 보고 다시 열어 주세요.'; }
+return {item:item,group:group,rec:rec,name:name,open:open,find:find,mine:mine,own:G0,say:say,b64:b64};
+})();
+</script><script>
+(function(){
+var GUEST=1;   /* build() 가 손님용 read.html 을 만들 때 1 로 바꾼다 */
+var TV=/Web0S|WebOS|SmartTV|Tizen/i.test(navigator.userAgent), id=(location.search.match(/d=([0-9a-f]+)/)||[])[1], g=function(n){ try{ return localStorage.getItem(n)||sessionStorage.getItem(n); }catch(e){ return null; } }, k=g('contents-k'), z=g('contents-z')||(TV?'1.35':'1');
+function show(h){ document.open(); document.write(h); document.close(); if(!document.querySelector('link[rel~=icon]')){ var l=document.createElement('link'); l.rel='icon'; l.type='image/png'; l.href='icon-192.png?v=2'; document.head.appendChild(l); } if(z!=='1') document.documentElement.style.zoom=z; }
+if(GUEST){ GS.find().then(function(r){ if(r.x.k==='v'){ location.replace('play.html'+location.search); return new Promise(function(){}); } return fetch('f/'+r.x.id+'.g.bin?v='+encodeURIComponent(r.x.d)).then(function(f){ if(!f.ok) throw 0; return f.arrayBuffer(); }).then(function(b){ return GS.open(r.k,b); }); })
+  .then(function(b){ /* 글이 기기에 적는 것(글자 크기, 보던 자리)은 손님 것으로 따로 둔다: 쑤닐님 기기에서 열어도 적어 두신 의견이 섞이지 않게 */
+    var P=Storage.prototype, g0=P.getItem, s0=P.setItem, r0=P.removeItem, N=function(o,n){ return o===localStorage?'guest-'+n:n; }; P.getItem=function(n){ return g0.call(this,N(this,n)); }; P.setItem=function(n,v){ s0.call(this,N(this,n),v); }; P.removeItem=function(n){ r0.call(this,N(this,n)); };
+    show(new TextDecoder().decode(b)); if(window.SSO&&SSO.tools) SSO.tools(); })
+  .catch(function(e){ document.getElementById('m').textContent=GS.say(e); }); return; }
+if(!k||!id){ location.replace('./'); return; }
+var b=atob(k), raw=new Uint8Array(b.length); for(var i=0;i<b.length;i++) raw[i]=b.charCodeAt(i);
+var D=CS.doc(raw,id), B=D.begin();
+fetch('f/'+id+'.bin?v='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(function(x){ x=new Uint8Array(x); return crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']).then(function(K){ return crypto.subtle.decrypt({name:'AES-GCM',iv:x.slice(0,12)},K,x.slice(12)); }); })
+.then(function(x){ return B.then(function(){ return x; }); })
+.then(function(x){ show(new TextDecoder().decode(x)); D.after(); if(window.SSO&&SSO.tools) SSO.tools(); })
+.catch(function(){ document.getElementById('m').innerHTML='열지 못했습니다. <a href="./">목록으로</a>'; });
+})();
+</script></body></html>

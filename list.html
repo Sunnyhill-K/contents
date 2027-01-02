@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko"><head><script src="/sso.js" data-site="share"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>홍보/매뉴얼</title><link rel="icon" href="favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<style>
+/* 모양 = 네이버 검색량 화면을 따른다(1.1 쑤닐님 「네이버 검색량 스타일로 통일하면 좋겠고」): 왼쪽 짙은 초록 메뉴, 옅은 바탕, 흰 칸. 낱말 색과 크기도 그쪽 값 */
+:root{color-scheme:light;--page:#F0F3F1;--card:#fff;--ink:#17211C;--sub:#56635C;--faint:#6F7B74;--line:#DAE1DD;--line2:#EBEFEC;--acc:#00704F;--acc-d:#005A3F;--acc-s:#E0F0E9;--rail:#12241C}
+*{box-sizing:border-box}html{font-size:16px;scrollbar-gutter:stable}html.tv{font-size:24px;font-size:min(1.3vw,2.6vh)}html,body{height:100%;margin:0}
+body{background:var(--page);color:var(--ink);font:.9375rem/1.5 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","LG Smart UI","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}[hidden]{display:none!important}
+:focus{outline:none}:focus-visible{outline:.1875rem solid #1f9a70;outline-offset:.125rem}
+#app{display:grid;grid-template-columns:14.75rem minmax(0,1fr);min-height:100%}
+.rail{background:var(--rail);color:#C9D8D0;padding:1.375rem .875rem 1rem;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;height:100dvh}
+.brand{color:#fff;font-weight:800;font-size:1.125rem;letter-spacing:-.02em;padding:0 .625rem 1.125rem}
+.brand small{display:flex;gap:.75rem;margin-top:.25rem;font-size:.8125rem;font-weight:600;letter-spacing:0;color:#8FD9BD;white-space:nowrap}.brand small button{text-decoration:underline;text-underline-offset:.1875rem}
+#nav{display:grid;gap:.125rem;align-content:start;overflow:auto;min-height:0}#nav button{display:flex;justify-content:space-between;gap:.625rem;align-items:center;min-height:2.625rem;padding:.25rem .625rem;border-radius:.5rem;font-weight:650;text-align:left}#nav button:hover{background:#1B3328}#nav button.on{background:#244436;color:#fff}#nav i{font-style:normal;font-size:.8125rem;color:#8FD9BD}
+.sp{flex:1}.up{margin:0;padding:.75rem .625rem 0;font-size:.75rem;color:#9DB3A8}
+main{padding:1.875rem 2.25rem 5rem;min-width:0;max-width:85rem;width:100%}
+h1{font-size:1.875rem;letter-spacing:-.03em;line-height:1.25;margin:0;font-weight:800}#cnt{margin:.25rem 0 0;color:var(--sub)}
+.flt{display:flex;flex-wrap:wrap;gap:.625rem;align-items:center;margin:1.25rem 0 1rem}#q{flex:1 1 14rem;max-width:24rem}
+input[type=text],input[type=password],input[type=search]{height:2.5rem;border:1px solid var(--line);border-radius:.5rem;padding:0 .75rem;background:#fff;width:100%}input:focus{outline:.125rem solid var(--acc);outline-offset:-1px;border-color:transparent}
+.seg{display:inline-flex;gap:.125rem;background:#E3E9E5;border-radius:.5625rem;padding:.1875rem}.seg button{height:2.125rem;padding:0 .75rem;border-radius:.4375rem;font-weight:650;font-size:.875rem;color:var(--sub);white-space:nowrap}.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px .125rem #0002}
+#items{display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:.875rem;align-items:start}#items>p{grid-column:1/-1;color:var(--sub);margin:1rem 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:.625rem;overflow:hidden}.card:hover{border-color:var(--acc)}
+a.it{display:block;color:inherit;text-decoration:none}a.it:focus{outline:none}.card:focus-within{box-shadow:0 0 0 .1875rem #1f9a70}
+.pic{display:block;position:relative;aspect-ratio:16/9;background:#E4EAE6;overflow:hidden}.pic img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}
+.pic em{position:absolute;right:.5rem;bottom:.5rem;padding:.125rem .5rem;border-radius:.3125rem;background:rgba(18,36,28,.88);color:#fff;font-style:normal;font-weight:650;font-size:.8125rem}
+.tx{display:block;padding:.75rem .9375rem .875rem}.tx b{display:block;font-size:1.0625rem;letter-spacing:-.02em;line-height:1.35}.tx span{display:block;margin-top:.1875rem;color:var(--sub);font-size:.8125rem}
+.old{border-top:1px solid var(--line2);padding:.5rem .9375rem .625rem;font-size:.8125rem}.old button{color:var(--acc-d);font-weight:650}.old a{display:block;padding:.3125rem 0;color:var(--ink)}
+/* 손님 링크(카드 아래 한 줄) */
+.sh{display:flex;flex-wrap:wrap;gap:.375rem;align-items:center;border-top:1px solid var(--line2);padding:.5rem .9375rem .625rem;font-size:.8125rem;color:var(--sub)}.sh:empty{display:none}.sh span{flex:1 1 100%}.sh button,.sh a{height:2rem;line-height:1.875rem;padding:0 .6875rem;border-radius:.4375rem;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:650;font-size:.8125rem;text-decoration:none;white-space:nowrap}.sh button:hover,.sh a:hover{border-color:#B7C3BC}.sh button:disabled{color:var(--faint);cursor:default}.sh .on{background:var(--acc-s);border-color:var(--acc);color:var(--acc-d)}.sh .cut{margin-left:auto;color:#A3380F}.sh .er{color:#A3380F}.old .sh{border:0;padding:0 0 .5rem}
+.set{margin-top:2.5rem;padding-top:1.125rem;border-top:1px solid var(--line);color:var(--sub);font-size:.875rem}.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.5rem}
+.btn,.row button,.tok button{height:2.25rem;padding:0 .875rem;border-radius:.5rem;font-weight:650;border:1px solid var(--line);background:#fff;color:var(--ink)}.btn:hover,.row button:hover{border-color:#B7C3BC}.row button[aria-pressed=true]{border-color:var(--acc);color:var(--acc-d);background:var(--acc-s)}
+#tw.need{margin:0 0 1rem;padding:.75rem 1rem;background:var(--acc-s);border:1px solid var(--acc);border-radius:.625rem;grid-column:1/-1}#tw.need .row{margin-top:0;justify-content:space-between;color:var(--ink)}#tw.need .row button,.btn.go,.tok button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.tok{margin-top:1rem;font-size:.9rem}.tok ol{margin:.5rem 0 .75rem;padding-left:1.3rem;color:var(--ink)}.tok li{margin:.3rem 0}.tok a{color:var(--acc);font-weight:650}.tok button{margin-top:.75rem}.msg{min-height:1.6rem;margin:.75rem 0 0;color:#A3380F}
+#lock{max-width:24rem}#lock label{display:block;font-weight:650}#lock input[type=text],#lock input[type=password]{margin:.375rem 0 1rem;height:2.75rem}#lock label.ck{display:inline-flex;align-items:center;gap:.5rem;margin:0 1.25rem 1rem 0;font-weight:500}label.ck input{width:1.2rem;height:1.2rem}
+@media(max-width:900px){#app{display:block}
+.rail{position:static;height:auto;padding:.75rem 1rem .625rem}.brand{display:flex;align-items:baseline;justify-content:space-between;padding:0}.brand small{margin:0;font-size:.875rem}.up,.sp{display:none}
+#nav{display:flex;overflow-x:auto;scrollbar-width:none;margin:.625rem -1rem 0;padding:0 1rem;gap:.375rem}#nav::-webkit-scrollbar{display:none}#nav button{flex:none;min-height:2.25rem;padding:0 .75rem;background:#1B3328}
+main{padding:1.125rem 1rem 5.5rem}h1{font-size:1.5rem}.flt{margin:.875rem 0}#q{max-width:none;flex-basis:100%}#q,.seg button{height:2.5rem}#items{gap:.75rem}}
+</style>
+</head><body><div id="app"><aside class="rail"><div class="brand"><span>홍보/매뉴얼</span><small><button id="out">로그아웃</button></small></div><div class="sp"></div><p class="up">최종 업데이트 1.2(토) 21:08</p></aside><main>
+<p id="wait" role="status">불러오는 중입니다.</p>
+<div id="list" hidden><h1>열어 드린 자료</h1><p id="cnt" role="status"></p><div class="flt" id="fl" hidden><input id="q" type="search" placeholder="제목으로 찾기" aria-label="제목으로 찾기" autocomplete="off"></div><div id="items" style="margin-top:1.25rem"></div></div>
+</main></div><script>/* 손님 링크(1.1 쑤닐님 「페이지 단위로만 링크가 생겨서 손님은 딱 그것만 볼 수 있게끔」). Claude. build() 가 index, view, video 와 손님용 read, play 안에 박는다.
+   열쇠는 모두 내용 열쇠 K 에서 한쪽으로만 만든다(되돌릴 수 없음): 글마다 I = HMAC(K,'i:'+id), 손님 모두의 G = HMAC(K,'guest')(로그인 서버가 손님에게 주는 것은 이것뿐).
+   링크 = play.html?s=<비밀값> 또는 read.html?s=<비밀값>. data 가지 s/<비밀값의 지문>.bin = {id, I} 를 HMAC(G, 비밀값)으로 잠근 것 → 로그인과 링크가 둘 다 있어야 풀리고, 한 링크로 다른 자료는 못 연다.
+   끊기 = 그 기록 지우기. data 가지 links.bin = 쑤닐님이 만든 링크 목록(K 로 잠금).
+   쑤닐홈 「콘텐츠별 권한」에서 열어 준 글(v05): 로그인 서버가 그 사람에게 연 글의 열쇠 I 만(ks), 닫은 것 없이 「바로 보기」면 all.bin 을 푸는 열쇠 HMAC(K,'all') 을(a) 준다. 지난 판을 따로 열었으면 a 와 ks 가 함께 온다 → list.html 이 목록을 그리고 play, read.html?i=<글> 로 연다. */
+var GS=(function(){
+var LOCAL=/^(127\.|localhost$)/.test(location.hostname), API=LOCAL?'/_api/':'https://api.github.com/repos/Sunnyhill-K/contents/contents/', RAW=LOCAL?'/_raw/':'https://raw.githubusercontent.com/Sunnyhill-K/contents/data/', te=new TextEncoder();
+function un(s){ return Uint8Array.from(atob(s.replace(/\s/g,'')),function(c){ return c.charCodeAt(0); }); }
+function b64(a){ return btoa(String.fromCharCode.apply(null,new Uint8Array(a))); }
+function mac(k,t){ return crypto.subtle.importKey('raw',k,{name:'HMAC',hash:'SHA-256'},false,['sign']).then(function(h){ return crypto.subtle.sign('HMAC',h,te.encode(t)); }); }
+function item(K,id){ return mac(K,'i:'+id); }
+function group(K){ return mac(K,'guest'); }
+function rec(G,s){ return mac(G,'r:'+s); }
+function name(s){ return crypto.subtle.digest('SHA-256',te.encode('s:'+s)).then(function(h){ return [].map.call(new Uint8Array(h).slice(0,12),function(b){ return ('0'+b.toString(16)).slice(-2); }).join(''); }); }
+function open(k,buf){ buf=new Uint8Array(buf); return crypto.subtle.importKey('raw',k,'AES-GCM',false,['decrypt']).then(function(x){ return crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},x,buf.slice(12)); }); }
+function json(b){ return JSON.parse(new TextDecoder().decode(b)); }
+function fail(w){ var e=new Error(w); e.why=w; return e; }
+/* 손님 화면: 링크의 비밀값으로 기록을 찾아 그 글의 열쇠와 정보를 푼다. 깃헙 목록(api)은 바로 바뀌지만 한 곳에서 한 시간 60번까지라, 막히면 파일 주소(raw, 몇 분 늦을 수 있음)로 */
+function G0(){ try{ return window.SSO.grant().sites.share||{}; }catch(e){ return {}; } }
+function bin(k,u){ return fetch(u+'?v='+Date.now(),{cache:'no-store'}).then(function(x){ if(x.status===404) throw fail('gone'); if(!x.ok) throw fail('net'); return x.arrayBuffer(); }).then(function(b){ return open(k,b); }).then(json); }
+function one(i){ var g=G0(), I; if(g.a&&!(g.ks&&g.ks[i])) return mine().then(function(L){ var r=L.filter(function(y){ return y.x.id===i; })[0]; if(!r) throw fail('shut'); return r; }); if(!g.ks||!g.ks[i]) return Promise.reject(fail('shut')); I=un(g.ks[i]); return bin(I,'f/'+i+'.i.bin').then(function(x){ return {k:I,x:x}; }); }
+/* 이 사람에게 열어 준 것 모두(새것부터). 그사이 뺀 글은 건너뛴다 */
+function mine(){ var g=G0(), by=function(L){ return L.sort(function(a,b){ return a.x.d<b.x.d?1:-1; }); }; some=function(ids){ return Promise.all(ids.map(function(i){ return one(i).catch(function(e){ if(e.why==='gone') return null; throw e; }); })).then(function(L){ return L.filter(Boolean); }); };
+  return (g.a?bin(un(g.a),'all.bin').then(function(d){ var L=d.L.map(function(y){ return {k:un(y.k),x:y.x}; }), had=L.map(function(y){ return y.x.id; }); return some(Object.keys(g.ks||{}).filter(function(i){ return had.indexOf(i)<0; })).then(function(M){ return L.concat(M); }); }):some(Object.keys(g.ks||{}))).then(by); }
+function find(){ var i=(location.search.match(/[?&]i=([0-9a-f]{12})(?:&|$)/)||[])[1]; return (i?one(i):link()).then(function(r){ if(window.SSO&&SSO.seen) SSO.seen(r.x.id,r.x.t); return r; }); }
+function link(){ var s=(location.search.match(/[?&]s=([\w-]{22})(?:&|$)/)||[])[1], g=null; try{ g=localStorage.getItem('share-g')||sessionStorage.getItem('share-g'); }catch(e){} if(!s||!g) return Promise.reject(fail('none'));
+  return Promise.all([name(s),rec(un(g),s)]).then(function(a){
+    function raw(){ return fetch(RAW+'s/'+a[0]+'.bin?n='+Date.now(),{cache:'no-store'}).then(function(r){ if(r.status===404) throw fail('gone'); if(!r.ok) throw fail('net'); return r.arrayBuffer(); }); }
+    return fetch(API+'s/'+a[0]+'.bin?ref=data&n='+Date.now(),{headers:{Accept:'application/vnd.github+json'},cache:'no-store'}).then(function(r){ if(r.status===404) throw fail('gone'); if(!r.ok) return raw(); return r.json().then(function(j){ var b=un(j.content||''); return b.length===j.size?b:fetch(j.git_url,{headers:{Accept:'application/vnd.github+json'}}).then(function(g){ return g.ok?g.json().then(function(t){ return un(t.content); }):raw(); },raw); }); },raw)   /* 크기가 다르면 깃헙이 글자로 보고 바꿔서 준 것(sync.js 의 🔴) */
+    .then(function(b){ return open(a[1],b).then(json,function(){ throw fail('gone'); }); }); })
+  .then(function(r){ var I=un(r.k); return bin(I,'f/'+r.id+'.i.bin').then(function(x){ return {k:I,x:x}; }); }); }
+function say(e){ return e&&e.why==='none'?'받으신 링크로 들어와 주세요.':e&&e.why==='shut'?'지금은 열려 있지 않은 자료입니다.':e&&e.why==='gone'?'닫힌 링크입니다. 보내 주신 분께 새 링크를 받아 주세요.':'불러오지 못했습니다. 인터넷을 보고 다시 열어 주세요.'; }
+return {item:item,group:group,rec:rec,name:name,open:open,find:find,mine:mine,own:G0,say:say,b64:b64};
+})();
+</script><script>
+/* 쑤닐홈 「콘텐츠별 권한」에서 이 사람에게 열어 준 것만의 목록(1.1 쑤닐님 「딱 내가 오픈한 그것만 보기 보게끔」). 열쇠도 열어 준 것만 온다(guest.js) */
+var $=function(i){ return document.getElementById(i); }, TV=/Web0S|WebOS|SmartTV|Tizen/i.test(navigator.userAgent), ALL=[]; if(TV) document.documentElement.className='tv';
+function el(t,c,x){ var e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; }
+function ln(s){ return (s>=60?Math.floor(s/60)+'분 ':'')+(s%60?s%60+'초':'').trim(); }
+function pic(r,img){ fetch('f/'+r.x.id+'.q.bin?v='+encodeURIComponent(r.x.d)).then(function(f){ if(!f.ok) throw 0; return f.arrayBuffer(); }).then(function(b){ return GS.open(r.k,b); }).then(function(b){ img.src=URL.createObjectURL(new Blob([b],{type:'image/jpeg'})); },function(){}); }
+function href(x){ return (x.k==='v'?'play':'read')+'.html?i='+x.id; }
+/* 같은 것의 판을 여럿 열어 드렸으면 새 판만 펴고 나머지는 그 밑에 접는다(목록 화면 index.html 과 같게). b = 묶음 이름(contents.py) */
+function no(x){ return +(/\bv(\d+)\b/.exec(x.t)||[0,0])[1]; }
+function fold(L){ var G={}, O=[]; L.forEach(function(r){ var k=r.x.b||r.x.id; if(!G[k]) O.push(G[k]=[]); G[k].push(r); }); return O.map(function(g){ g.sort(function(a,b){ return no(b.x)-no(a.x)||(a.x.d<b.x.d?1:-1); }); return {k:g[0].k,x:g[0].x,old:g.slice(1)}; }); }
+function card(r){ var x=r.x, c=el('div','card'), a=el('a','it'), p=el('span','pic'), t=el('span','tx'), m, w, b; a.href=href(x); if(x.q){ m=el('img'); m.alt=''; p.appendChild(m); pic(r,m); } p.appendChild(el('em','',x.k==='v'?'영상 '+ln(x.s):'글')); a.appendChild(p); t.appendChild(el('b','',x.t)); t.appendChild(el('span','',x.w+'에 올림')); a.appendChild(t); c.appendChild(a);
+  if(!TV&&SSO.may&&SSO.may(x.id)){ w=el('div','sh'); b=el('button','','의견 남기기'); b.type='button'; b.onclick=function(){ SSO.memo(x.id,x.t); }; w.appendChild(b); c.appendChild(w); }
+  if(r.old.length){ var o=el('div','old'), ob=el('button','','지난 판 '+r.old.length+'개'), od=el('div'); od.hidden=true; ob.type='button'; ob.setAttribute('aria-expanded','false'); ob.onclick=function(){ od.hidden=!od.hidden; ob.setAttribute('aria-expanded',String(!od.hidden)); }; r.old.forEach(function(y){ var l=el('a','',y.x.t+' ('+y.x.w+')'); l.href=href(y.x); od.appendChild(l); }); o.appendChild(ob); o.appendChild(od); c.appendChild(o); } return c; }
+function paint(){ var w=$('q').value.toLowerCase().split(/\s+/).filter(Boolean), L=ALL.filter(function(r){ var h=[r].concat(r.old).map(function(y){ return y.x.t; }).join(' ').toLowerCase(); return w.every(function(q){ return h.indexOf(q)>=0; }); }), v=L.filter(function(r){ return r.x.k==='v'; }).length, box=$('items'); box.textContent=''; L.forEach(function(r){ box.appendChild(card(r)); });
+  $('cnt').textContent=L.length?[v&&'영상 '+v+'개',L.length-v&&'글 '+(L.length-v)+'개'].filter(Boolean).join(', '):''; if(!L.length) box.appendChild(el('p','',ALL.length?'찾으시는 것이 없습니다.':'지금 열어 드린 자료가 없습니다.')); }
+$('q').oninput=paint;
+GS.mine().then(function(L){ ALL=L=fold(L); $('fl').hidden=L.length<7; $('items').style.marginTop=L.length<7?'1.25rem':'0'; paint(); $('wait').hidden=true; $('list').hidden=false; var f=$('items').querySelector('a'); if(f&&TV) f.focus(); },function(e){ $('wait').textContent=GS.say(e); });
+if(TV) document.addEventListener('keydown',function(e){ var d={37:-1,38:-1,39:1,40:1}[e.keyCode]; if(!d) return; var F=[].filter.call(document.querySelectorAll('a.it,.old button,.old a,.brand button'),function(x){ return x.offsetWidth; }), n=F[F.indexOf(document.activeElement)+d]; if(n){ e.preventDefault(); n.focus(); n.scrollIntoView({block:'nearest'}); } });
+</script></body></html>

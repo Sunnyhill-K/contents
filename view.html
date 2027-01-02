@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko"><head><script src="/sso.js" data-site="contents"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>홍보/매뉴얼</title><link rel="icon" href="favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<style>body{margin:0;background:#f5f7f5;color:#1d2421;font:24px/1.6 system-ui,"Malgun Gothic",sans-serif}p{padding:2em 1em;text-align:center}a{color:#1f5c43}</style></head>
+<body><p id="m">여는 중입니다.</p><script>/* 의견을 깃헙 data 가지에 저장하고 기기끼리 맞춘다. 1.1(금) Claude (쑤닐님 「저장을 하면 이 깃허브에 남길 수 있지 않아?」)
+   build() 가 index.html, view.html 안에 그대로 박는다.
+   data 가지: t.bin = 토큰(내용 열쇠 K 로 잠금), r/<글 id>.bin = 의견(K 로 잠금). 토큰은 페이지에서 쑤닐님이 넣고, 이 PC 나 Claude 를 거치지 않는다.
+   맞추는 것: 글이 localStorage 에 적는 JSON 의 「맨 위 이름 > 이름 = 값」(의견, 표시, 체크). 맨 위의 낱값(글자 크기, 보던 화면)은 기기마다 다르니 맞추지 않는다.
+   저장: 오른쪽 위 「저장」 단추나 Ctrl+S 를 눌렀을 때만 깃헙에 간다(1.1 쑤닐님 「저장 버튼은 Ctrl S 하게 해줘 자동 저장까진 필요 없어 서버에 부담주고 싶지 않다」). 그 밖에 깃헙에 가는 것은 글을 열 때 한 번. 저장 안 한 것은 이 기기에 남고, 다음에 열면 단추가 켜져 있다.
+   단추 자리: 글에 data-save-slot 이 있으면 그 안, 없으면 오른쪽 위에 띄운다. 글이 의견을 안 적는 꼴이면 단추도 없다.
+   합치기: 마지막으로 맞춘 때(base)와 견줘 이 기기가 고친 것은 이 기기 것, 아니면 깃헙 것. 둘 다 고쳤으면 둘 다 남긴다. */
+var CS=(function(){
+var LOCAL=/^(127\.|localhost$)/.test(location.hostname), API=LOCAL?'/_api/':'https://api.github.com/repos/Sunnyhill-K/contents/contents/', S='\u0001', te=new TextEncoder(), td=new TextDecoder(), own=Object.prototype.hasOwnProperty;
+var rawSet=Storage.prototype.setItem;
+function un(s){ var b=atob(s.replace(/\s/g,'')),a=new Uint8Array(b.length); for(var i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a; }
+function b64(a){ a=new Uint8Array(a); var s=''; for(var i=0;i<a.length;i+=8192) s+=String.fromCharCode.apply(null,a.subarray(i,i+8192)); return btoa(s); }
+function key(raw){ return crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']); }
+function openJ(K,buf){ return crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},K,buf.slice(12)).then(function(x){ return JSON.parse(td.decode(x)); }); }
+/* 🔴 깃헙 contents API 는 0바이트가 하나도 없는 파일을 글자로 보고 바꿔서 내준다(1.1 실측: 100바이트를 넣으면 size 100, content 148바이트. 짧은 의견이나 링크 기록이 못 읽는 것이 됨). 그래서 쓸 때는 iv 첫 자리를 0 으로, 읽을 때는 크기가 다르면 안 바꾸는 blobs 로 다시 받는다 */
+function sealJ(K,o){ var iv=crypto.getRandomValues(new Uint8Array(12)); iv[0]=0; return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},K,te.encode(JSON.stringify(o))).then(function(c){ c=new Uint8Array(c); var a=new Uint8Array(12+c.length); a.set(iv); a.set(c,12); return a; }); }
+function err(r){ var e=new Error('HTTP '+r.status); e.status=r.status; return e; }
+function whole(j,h){ var a=un(j.content||''); return a.length===j.size?Promise.resolve(a):fetch(j.git_url,{headers:h}).then(function(r){ if(!r.ok) throw err(r); return r.json(); }).then(function(g){ return un(g.content); }); }
+function get(K,path,tok){ var h={Accept:'application/vnd.github+json'}; if(tok) h.Authorization='Bearer '+tok;
+  return fetch(API+path+'?ref=data&n='+Date.now(),{headers:h,cache:'no-store'}).then(function(r){ if(r.status===404) return {sha:null,o:null}; if(!r.ok) throw err(r); return r.json().then(function(j){ return whole(j,h).then(function(a){ return openJ(K,a); }).then(function(o){ return {sha:j.sha,o:o}; }); }); }); }
+function put(K,path,tok,o,sha,msg,keep){ return sealJ(K,o).then(function(a){ var b={message:msg,branch:'data',content:b64(a)}; if(sha) b.sha=sha; var s=JSON.stringify(b);
+  return fetch(API+path,{method:'PUT',headers:{Accept:'application/vnd.github+json','Content-Type':'application/json',Authorization:'Bearer '+tok},body:s,keepalive:!!keep&&s.length<60000}); }).then(function(r){ if(!r.ok) throw err(r); return r.json(); }).then(function(j){ return j.content.sha; }); }
+function del(path,tok,sha,msg){ return fetch(API+path,{method:'DELETE',headers:{Accept:'application/vnd.github+json','Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({message:msg,branch:'data',sha:sha})}).then(function(r){ if(!r.ok&&r.status!==404) throw err(r); }); }
+function hm(d){ d=d?new Date(d):new Date(); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
+function day(d){ d=new Date(d); return (d.getMonth()+1)+'.'+d.getDate()+'('+'일월화수목금토'.charAt(d.getDay())+') '+hm(d); }
+function dev(){ var u=navigator.userAgent; return /Web0S|WebOS|SmartTV|Tizen/i.test(u)?'TV':/Mobi|Android|iPhone/i.test(u)?'폰':'PC'; }
+
+/* 토큰 */
+function token(K){ var N='contents-t'; return get(K,'t.bin').then(function(x){ var r={sha:x.sha,t:x.o&&x.o.t,at:x.o&&x.o.at}; if(r.t) sealJ(K,r).then(function(a){ try{ rawSet.call(localStorage,N,b64(a)); }catch(e){} }); return r; },function(e){ var c=null; try{ c=localStorage.getItem(N); }catch(x){} if(!c) throw e; return openJ(K,un(c)); }); }   /* 토큰 없이 읽는 것은 한 시간에 60번까지라, 막히면 잠가 둔 것을 쓴다 */
+function setToken(raw,t){ return key(raw).then(function(K){ return get(K,'t.bin').then(function(x){ return put(K,'t.bin',t,{t:t,at:new Date().toISOString()},x.sha,'토큰'); }); }); }
+
+/* 의견 */
+function flat(name,out){ var v; try{ v=JSON.parse(localStorage.getItem(name)); }catch(e){ return out; } if(!v||typeof v!=='object'||Array.isArray(v)) return out;
+  Object.keys(v).forEach(function(g){ var o=v[g]; if(o&&typeof o==='object'&&!Array.isArray(o)) Object.keys(o).forEach(function(k){ out[name+S+g+S+k]=o[k]; }); }); return out; }
+function same(a,b){ return JSON.stringify(a)===JSON.stringify(b); }
+function eq(a,b){ var x=Object.keys(a),y=Object.keys(b); return x.length===y.length&&x.every(function(k){ return own.call(b,k)&&same(a[k],b[k]); }); }
+function merge(base,mine,far){ var all={},out={}; [base,mine,far].forEach(function(o){ Object.keys(o).forEach(function(k){ all[k]=1; }); });
+  Object.keys(all).forEach(function(k){ var b=base[k],m=mine[k],f=far[k],r;
+    if(same(m,b)) r=f; else if(same(f,b)||same(f,m)) r=m; else if(m===undefined) r=f; else if(f===undefined) r=m;
+    else if(typeof m==='string'&&typeof f==='string'&&k.split(S)[2].indexOf('/')>=0) r=m.indexOf(f)>=0?m:f.indexOf(m)>=0?f:f+'\n'+m; else r=m;
+    if(r!==undefined) out[k]=r; }); return out; }
+function apply(L,names){ names.forEach(function(n){ var v; try{ v=JSON.parse(localStorage.getItem(n))||{}; }catch(e){ v={}; }
+  Object.keys(v).forEach(function(g){ if(v[g]&&typeof v[g]==='object'&&!Array.isArray(v[g])) v[g]={}; });
+  Object.keys(L).forEach(function(p){ var a=p.split(S); if(a[0]===n){ (v[a[1]]=v[a[1]]||{})[a[2]]=L[p]; } }); try{ rawSet.call(localStorage,n,JSON.stringify(v)); }catch(e){} }); }
+function names(){ var s={}; [].slice.call(arguments).forEach(function(o){ Object.keys(o).forEach(function(k){ s[k.split(S)[0]]=1; }); }); return Object.keys(s); }
+
+function doc(raw,id){
+  var BN='contents-b-'+id, path='r/'+id+'.bin', K, tok=null, sha=null, far={}, rev=0, base={}, used={}, busy=false, ready=false, el=null, bt=null, hide=0, dt=0;
+  try{ base=JSON.parse(localStorage.getItem(BN)||'{}'); }catch(e){}
+  function keepBase(){ try{ rawSet.call(localStorage,BN,JSON.stringify(base)); }catch(e){} }
+  function mine(){ var o={}; Object.keys(used).forEach(function(n){ flat(n,o); }); return o; }
+  function dirty(){ var m=mine(); return ready?!eq(merge(base,m,far),far):!eq(m,base); }
+  function css(){ if(document.getElementById('cs-css')) return; var st=document.createElement('style'); st.id='cs-css'; st.textContent='#cs-say,#cs-save{font:600 15px/1.45 system-ui,"Malgun Gothic",sans-serif;border:0;border-radius:9px;color:#fff;background:#1f5c43;cursor:pointer}#cs-say{position:fixed;top:62px;right:10px;z-index:99999;max-width:80vw;padding:8px 14px;text-align:left;box-shadow:0 2px 10px rgba(0,0,0,.22)}#cs-say[hidden]{display:none}#cs-say.w{background:#a33d14}#cs-say:disabled{color:#fff;opacity:1;cursor:default}#cs-save{height:36px;min-width:58px;padding:0 12px;font-size:16px;line-height:36px;white-space:nowrap}#cs-save:disabled{background:#e9edea;color:#6d7671;cursor:default}#cs-save.fx{position:fixed;top:10px;right:10px;z-index:99998}@media print{#cs-say,#cs-save{display:none!important}}'; document.head.appendChild(st); }
+  function draw(){ clearTimeout(dt); dt=0; if(!document.body||!document.head) return; if(!bt||!bt.isConnected){ if(!Object.keys(used).length) return; css(); var slot=document.querySelector('[data-save-slot]'); bt=document.createElement('button'); bt.type='button'; bt.id='cs-save'; bt.title='저장 (Ctrl+S)'; if(!slot) bt.className='fx'; bt.onclick=function(e){ e.stopPropagation(); push(); }; (slot||document.body).appendChild(bt); }
+    bt.disabled=busy||!dirty(); bt.textContent=busy?'저장 중':'저장'; }
+  function say(t,stay,fn){ if(!document.body) return; css(); if(!el||!el.isConnected){ el=document.createElement('button'); el.type='button'; el.id='cs-say'; el.setAttribute('role','status'); document.body.appendChild(el); }
+    clearTimeout(hide); el.className=stay==='w'?'w':''; el.textContent=t; el.disabled=!fn; el.onclick=fn||null; el.hidden=false; if(stay!==1) hide=setTimeout(function(){ el.hidden=true; if(!stay) newer(); },stay==='w'?9000:2600); }
+  function newer(){ if(!ready) return; var m=mine(); if(eq(merge(base,m,far),m)) return; say('다른 기기에서 적은 의견이 있습니다. 누르면 불러옵니다',1,function(){ try{ sessionStorage.setItem('contents-y',id+' '+(window.pageYOffset||0)); }catch(e){} location.reload(); }); }
+  function pull(){ return get(K,path,tok).then(function(x){ var r=(x.o&&x.o.rev)||0; if(r<rev) return; sha=x.sha; rev=r; far=(x.o&&x.o.L)||{}; }); }   /* 방금 저장한 것보다 옛것이 오면(깃헙이 늦게 보여 줄 때) 버린다 */
+  function link(){ return key(raw).then(function(k){ K=k; return token(K); }).then(function(t){ tok=t.t||null; return tok?pull():null; }); }
+  function push(){ if(busy) return; if(!dirty()){ say('바뀐 것이 없습니다'); return; }
+    var m, n, tries=0; busy=true; draw();
+    (ready&&tok?Promise.resolve():link().then(function(){ ready=true; })).then(function(){ if(!tok){ say('이 기기에만 저장됐습니다. 목록 화면에서 토큰을 넣으면 깃헙에도 남습니다','w'); return; }
+      m=mine(); n=merge(base,m,far); if(eq(n,far)){ base=m; keepBase(); return; }
+      return (function go(){ return put(K,path,tok,{rev:rev+1,L:n,at:new Date().toISOString(),by:dev()},sha,'의견').then(function(s){ sha=s; rev++; far=n; base=m; keepBase(); say('저장했습니다 '+hm()); },function(e){ if((e.status===409||e.status===422)&&tries++<4) return new Promise(function(r){ setTimeout(r,700*tries); }).then(pull).then(function(){ n=merge(base,m,far); return go(); }); throw e; }); })(); })
+    .catch(function(e){ if(e.status===401||e.status===403||e.status===404) say('깃헙이 토큰을 받지 않습니다. 의견은 이 기기에 남아 있습니다. 목록 화면에서 토큰을 바꿔 주세요','w'); else say('저장하지 못했습니다. 의견은 이 기기에 남아 있으니, 잠시 뒤 다시 눌러 주세요','w'); })
+    .then(function(){ busy=false; draw(); }); }
+  function hook(){ Storage.prototype.setItem=function(n,v){ rawSet.call(this,n,v); if(this!==localStorage||/^contents-/.test(n)||!/^\s*\{/.test(v)) return; used[n]=1; keepBase(); if(!dt) dt=setTimeout(draw,120); }; }
+  /* 글을 펴기 전: 깃헙 의견을 받아 이 기기 것과 합쳐 둔다. 6초 안에 안 오면 먼저 펴고, 온 뒤에 맞춘다 */
+  function begin(){ var late=false, p=link();
+    var first=p.then(function(){ if(late||!tok) return; var ns=names(base,far), m={}; ns.forEach(function(n){ flat(n,m); }); var n=merge(base,m,far); ns.forEach(function(x){ used[x]=1; }); if(!eq(n,m)) apply(n,ns); base=far; keepBase(); });
+    hook();
+    p.then(function(){ ready=true; draw(); if(late) setTimeout(newer,1500); },function(e){ say(e.status===401||e.status===403?'깃헙이 지금은 받지 않습니다. 의견은 이 기기에 남습니다':'깃헙에 닿지 않습니다. 의견은 이 기기에 남습니다','w'); });
+    return Promise.race([first.catch(function(){}),new Promise(function(r){ setTimeout(function(){ late=true; r(); },6000); })]); }
+  /* 글을 편 뒤(document.open 이 듣는 것을 지우므로 여기서 건다) */
+  function after(){ try{ var y=(sessionStorage.getItem('contents-y')||'').split(' '); if(y[0]===id){ sessionStorage.removeItem('contents-y'); setTimeout(function(){ window.scrollTo(0,+y[1]); },150); } }catch(e){}
+    document.addEventListener('keydown',function(e){ if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(e.code==='KeyS'||/^[sSㄴ]$/.test(e.key))){ e.preventDefault(); if(!e.repeat) push(); } },true); draw(); }
+  return {begin:begin,after:after};
+}
+return {key:key,get:get,put:put,del:del,token:token,setToken:setToken,doc:doc,day:day,un:un,merge:merge};
+})();
+</script><script>/* 손님 링크(1.1 쑤닐님 「페이지 단위로만 링크가 생겨서 손님은 딱 그것만 볼 수 있게끔」). Claude. build() 가 index, view, video 와 손님용 read, play 안에 박는다.
+   열쇠는 모두 내용 열쇠 K 에서 한쪽으로만 만든다(되돌릴 수 없음): 글마다 I = HMAC(K,'i:'+id), 손님 모두의 G = HMAC(K,'guest')(로그인 서버가 손님에게 주는 것은 이것뿐).
+   링크 = play.html?s=<비밀값> 또는 read.html?s=<비밀값>. data 가지 s/<비밀값의 지문>.bin = {id, I} 를 HMAC(G, 비밀값)으로 잠근 것 → 로그인과 링크가 둘 다 있어야 풀리고, 한 링크로 다른 자료는 못 연다.
+   끊기 = 그 기록 지우기. data 가지 links.bin = 쑤닐님이 만든 링크 목록(K 로 잠금).
+   쑤닐홈 「콘텐츠별 권한」에서 열어 준 글(v05): 로그인 서버가 그 사람에게 연 글의 열쇠 I 만(ks), 닫은 것 없이 「바로 보기」면 all.bin 을 푸는 열쇠 HMAC(K,'all') 을(a) 준다. 지난 판을 따로 열었으면 a 와 ks 가 함께 온다 → list.html 이 목록을 그리고 play, read.html?i=<글> 로 연다. */
+var GS=(function(){
+var LOCAL=/^(127\.|localhost$)/.test(location.hostname), API=LOCAL?'/_api/':'https://api.github.com/repos/Sunnyhill-K/contents/contents/', RAW=LOCAL?'/_raw/':'https://raw.githubusercontent.com/Sunnyhill-K/contents/data/', te=new TextEncoder();
+function un(s){ return Uint8Array.from(atob(s.replace(/\s/g,'')),function(c){ return c.charCodeAt(0); }); }
+function b64(a){ return btoa(String.fromCharCode.apply(null,new Uint8Array(a))); }
+function mac(k,t){ return crypto.subtle.importKey('raw',k,{name:'HMAC',hash:'SHA-256'},false,['sign']).then(function(h){ return crypto.subtle.sign('HMAC',h,te.encode(t)); }); }
+function item(K,id){ return mac(K,'i:'+id); }
+function group(K){ return mac(K,'guest'); }
+function rec(G,s){ return mac(G,'r:'+s); }
+function name(s){ return crypto.subtle.digest('SHA-256',te.encode('s:'+s)).then(function(h){ return [].map.call(new Uint8Array(h).slice(0,12),function(b){ return ('0'+b.toString(16)).slice(-2); }).join(''); }); }
+function open(k,buf){ buf=new Uint8Array(buf); return crypto.subtle.importKey('raw',k,'AES-GCM',false,['decrypt']).then(function(x){ return crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},x,buf.slice(12)); }); }
+function json(b){ return JSON.parse(new TextDecoder().decode(b)); }
+function fail(w){ var e=new Error(w); e.why=w; return e; }
+/* 손님 화면: 링크의 비밀값으로 기록을 찾아 그 글의 열쇠와 정보를 푼다. 깃헙 목록(api)은 바로 바뀌지만 한 곳에서 한 시간 60번까지라, 막히면 파일 주소(raw, 몇 분 늦을 수 있음)로 */
+function G0(){ try{ return window.SSO.grant().sites.share||{}; }catch(e){ return {}; } }
+function bin(k,u){ return fetch(u+'?v='+Date.now(),{cache:'no-store'}).then(function(x){ if(x.status===404) throw fail('gone'); if(!x.ok) throw fail('net'); return x.arrayBuffer(); }).then(function(b){ return open(k,b); }).then(json); }
+function one(i){ var g=G0(), I; if(g.a&&!(g.ks&&g.ks[i])) return mine().then(function(L){ var r=L.filter(function(y){ return y.x.id===i; })[0]; if(!r) throw fail('shut'); return r; }); if(!g.ks||!g.ks[i]) return Promise.reject(fail('shut')); I=un(g.ks[i]); return bin(I,'f/'+i+'.i.bin').then(function(x){ return {k:I,x:x}; }); }
+/* 이 사람에게 열어 준 것 모두(새것부터). 그사이 뺀 글은 건너뛴다 */
+function mine(){ var g=G0(), by=function(L){ return L.sort(function(a,b){ return a.x.d<b.x.d?1:-1; }); }; some=function(ids){ return Promise.all(ids.map(function(i){ return one(i).catch(function(e){ if(e.why==='gone') return null; throw e; }); })).then(function(L){ return L.filter(Boolean); }); };
+  return (g.a?bin(un(g.a),'all.bin').then(function(d){ var L=d.L.map(function(y){ return {k:un(y.k),x:y.x}; }), had=L.map(function(y){ return y.x.id; }); return some(Object.keys(g.ks||{}).filter(function(i){ return had.indexOf(i)<0; })).then(function(M){ return L.concat(M); }); }):some(Object.keys(g.ks||{}))).then(by); }
+function find(){ var i=(location.search.match(/[?&]i=([0-9a-f]{12})(?:&|$)/)||[])[1]; return (i?one(i):link()).then(function(r){ if(window.SSO&&SSO.seen) SSO.seen(r.x.id,r.x.t); return r; }); }
+function link(){ var s=(location.search.match(/[?&]s=([\w-]{22})(?:&|$)/)||[])[1], g=null; try{ g=localStorage.getItem('share-g')||sessionStorage.getItem('share-g'); }catch(e){} if(!s||!g) return Promise.reject(fail('none'));
+  return Promise.all([name(s),rec(un(g),s)]).then(function(a){
+    function raw(){ return fetch(RAW+'s/'+a[0]+'.bin?n='+Date.now(),{cache:'no-store'}).then(function(r){ if(r.status===404) throw fail('gone'); if(!r.ok) throw fail('net'); return r.arrayBuffer(); }); }
+    return fetch(API+'s/'+a[0]+'.bin?ref=data&n='+Date.now(),{headers:{Accept:'application/vnd.github+json'},cache:'no-store'}).then(function(r){ if(r.status===404) throw fail('gone'); if(!r.ok) return raw(); return r.json().then(function(j){ var b=un(j.content||''); return b.length===j.size?b:fetch(j.git_url,{headers:{Accept:'application/vnd.github+json'}}).then(function(g){ return g.ok?g.json().then(function(t){ return un(t.content); }):raw(); },raw); }); },raw)   /* 크기가 다르면 깃헙이 글자로 보고 바꿔서 준 것(sync.js 의 🔴) */
+    .then(function(b){ return open(a[1],b).then(json,function(){ throw fail('gone'); }); }); })
+  .then(function(r){ var I=un(r.k); return bin(I,'f/'+r.id+'.i.bin').then(function(x){ return {k:I,x:x}; }); }); }
+function say(e){ return e&&e.why==='none'?'받으신 링크로 들어와 주세요.':e&&e.why==='shut'?'지금은 열려 있지 않은 자료입니다.':e&&e.why==='gone'?'닫힌 링크입니다. 보내 주신 분께 새 링크를 받아 주세요.':'불러오지 못했습니다. 인터넷을 보고 다시 열어 주세요.'; }
+return {item:item,group:group,rec:rec,name:name,open:open,find:find,mine:mine,own:G0,say:say,b64:b64};
+})();
+</script><script>
+(function(){
+var GUEST=0;   /* build() 가 손님용 read.html 을 만들 때 1 로 바꾼다 */
+var TV=/Web0S|WebOS|SmartTV|Tizen/i.test(navigator.userAgent), id=(location.search.match(/d=([0-9a-f]+)/)||[])[1], g=function(n){ try{ return localStorage.getItem(n)||sessionStorage.getItem(n); }catch(e){ return null; } }, k=g('contents-k'), z=g('contents-z')||(TV?'1.35':'1');
+function show(h){ document.open(); document.write(h); document.close(); if(!document.querySelector('link[rel~=icon]')){ var l=document.createElement('link'); l.rel='icon'; l.type='image/png'; l.href='icon-192.png?v=2'; document.head.appendChild(l); } if(z!=='1') document.documentElement.style.zoom=z; }
+if(GUEST){ GS.find().then(function(r){ if(r.x.k==='v'){ location.replace('play.html'+location.search); return new Promise(function(){}); } return fetch('f/'+r.x.id+'.g.bin?v='+encodeURIComponent(r.x.d)).then(function(f){ if(!f.ok) throw 0; return f.arrayBuffer(); }).then(function(b){ return GS.open(r.k,b); }); })
+  .then(function(b){ /* 글이 기기에 적는 것(글자 크기, 보던 자리)은 손님 것으로 따로 둔다: 쑤닐님 기기에서 열어도 적어 두신 의견이 섞이지 않게 */
+    var P=Storage.prototype, g0=P.getItem, s0=P.setItem, r0=P.removeItem, N=function(o,n){ return o===localStorage?'guest-'+n:n; }; P.getItem=function(n){ return g0.call(this,N(this,n)); }; P.setItem=function(n,v){ s0.call(this,N(this,n),v); }; P.removeItem=function(n){ r0.call(this,N(this,n)); };
+    show(new TextDecoder().decode(b)); if(window.SSO&&SSO.tools) SSO.tools(); })
+  .catch(function(e){ document.getElementById('m').textContent=GS.say(e); }); return; }
+if(!k||!id){ location.replace('./'); return; }
+var b=atob(k), raw=new Uint8Array(b.length); for(var i=0;i<b.length;i++) raw[i]=b.charCodeAt(i);
+var D=CS.doc(raw,id), B=D.begin();
+fetch('f/'+id+'.bin?v='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(function(x){ x=new Uint8Array(x); return crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']).then(function(K){ return crypto.subtle.decrypt({name:'AES-GCM',iv:x.slice(0,12)},K,x.slice(12)); }); })
+.then(function(x){ return B.then(function(){ return x; }); })
+.then(function(x){ show(new TextDecoder().decode(x)); D.after(); if(window.SSO&&SSO.tools) SSO.tools(); })
+.catch(function(){ document.getElementById('m').innerHTML='열지 못했습니다. <a href="./">목록으로</a>'; });
+})();
+</script></body></html>
